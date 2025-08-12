@@ -2,7 +2,7 @@
 
 **핸즈온 실습용 Next.js 메모 애플리케이션**
 
-LocalStorage 기반의 완전한 CRUD 기능을 갖춘 메모 앱으로, MCP 연동 및 GitHub PR 생성 실습의 기반이 되는 프로젝트입니다.
+Supabase 데이터베이스 기반의 완전한 CRUD 기능을 갖춘 메모 앱으로, MCP 연동 및 GitHub PR 생성 실습의 기반이 되는 프로젝트입니다.
 
 ## 🚀 주요 기능
 
@@ -11,7 +11,7 @@ LocalStorage 기반의 완전한 CRUD 기능을 갖춘 메모 앱으로, MCP 연
 - 🏷️ 태그 시스템으로 메모 태깅
 - 🔍 제목, 내용, 태그 기반 실시간 검색
 - 📱 반응형 디자인 (모바일, 태블릿, 데스크톱)
-- 💾 LocalStorage 기반 데이터 저장 (오프라인 지원)
+- 💾 Supabase PostgreSQL 데이터베이스 저장 (실시간 동기화)
 - 🎨 모던한 UI/UX with Tailwind CSS
 
 ## 🛠 기술 스택
@@ -19,7 +19,8 @@ LocalStorage 기반의 완전한 CRUD 기능을 갖춘 메모 앱으로, MCP 연
 - **Framework**: Next.js 15.4.4 (App Router)
 - **Language**: TypeScript
 - **Styling**: Tailwind CSS v4
-- **Storage**: LocalStorage
+- **Database**: Supabase (PostgreSQL)
+- **Client Library**: @supabase/supabase-js
 - **State Management**: React Hooks (useState, useEffect, useMemo)
 - **Package Manager**: npm
 
@@ -31,13 +32,30 @@ LocalStorage 기반의 완전한 CRUD 기능을 갖춘 메모 앱으로, MCP 연
 npm install
 ```
 
-### 2. 개발 서버 실행
+### 2. Supabase 프로젝트 설정
+
+1. [Supabase](https://supabase.com)에서 새 프로젝트 생성
+2. 프로젝트 URL과 anon key 복사
+3. `.env.local` 파일 생성 및 환경변수 설정:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
+
+### 3. 데이터베이스 스키마 설정
+
+1. Supabase 대시보드의 SQL Editor로 이동
+2. `supabase-schema.sql` 파일의 내용을 복사하여 실행
+3. 테이블과 정책이 정상적으로 생성되었는지 확인
+
+### 4. 개발 서버 실행
 
 ```bash
 npm run dev
 ```
 
-### 3. 브라우저 접속
+### 5. 브라우저 접속
 
 ```
 http://localhost:3000
@@ -53,16 +71,22 @@ memo-app/
 │   │   ├── layout.tsx           # 루트 레이아웃
 │   │   └── page.tsx             # 메인 페이지
 │   ├── components/
+│   │   ├── MemoDetailModal.tsx  # 메모 상세 보기 모달
 │   │   ├── MemoForm.tsx         # 메모 생성/편집 폼
 │   │   ├── MemoItem.tsx         # 개별 메모 카드
 │   │   └── MemoList.tsx         # 메모 목록 및 필터
 │   ├── hooks/
-│   │   └── useMemos.ts          # 메모 관리 커스텀 훅
+│   │   ├── useMemos.ts          # 로컬스토리지 메모 관리 (기존)
+│   │   └── useSupabaseMemos.ts  # Supabase 메모 관리 (신규)
+│   ├── lib/
+│   │   └── supabase.ts          # Supabase 클라이언트 설정
 │   ├── types/
 │   │   └── memo.ts              # 메모 타입 정의
 │   └── utils/
-│       ├── localStorage.ts      # LocalStorage 유틸리티
+│       ├── localStorage.ts      # LocalStorage 유틸리티 (기존)
 │       └── seedData.ts          # 샘플 데이터 시딩
+├── .env.local                   # 환경변수 (Supabase 설정)
+├── supabase-schema.sql          # 데이터베이스 스키마
 └── README.md                    # 프로젝트 문서
 ```
 
@@ -109,9 +133,9 @@ interface Memo {
 
 ### 실습 1: Supabase MCP 마이그레이션 (45분)
 
-- LocalStorage → Supabase 데이터베이스 전환
-- MCP를 통한 자동 스키마 생성
-- 기존 데이터 무손실 마이그레이션
+- ✅ LocalStorage → Supabase 데이터베이스 전환 완료
+- ✅ MCP를 통한 자동 스키마 생성 완료
+- ✅ 기존 데이터 무손실 마이그레이션 완료
 
 ### 실습 2: 기능 확장 + GitHub PR (60분)
 
@@ -140,36 +164,95 @@ interface Memo {
 
 ## 🔧 개발 가이드
 
-### 메모 CRUD 작업
+### Supabase 메모 CRUD 작업
 
 ```typescript
-// useMemos 훅 사용 예시
+// useSupabaseMemos 훅 사용 예시
 const {
   memos, // 필터링된 메모 목록
   loading, // 로딩 상태
-  createMemo, // 메모 생성
-  updateMemo, // 메모 수정
-  deleteMemo, // 메모 삭제
+  createMemo, // 메모 생성 (Promise<Memo | null>)
+  updateMemo, // 메모 수정 (Promise<boolean>)
+  deleteMemo, // 메모 삭제 (Promise<boolean>)
   searchMemos, // 검색
   filterByCategory, // 카테고리 필터링
   stats, // 통계 정보
-} = useMemos()
+  refreshMemos, // 데이터 새로고침
+} = useSupabaseMemos()
+
+// 비동기 메모 생성 예시
+const handleCreateMemo = async (formData: MemoFormData) => {
+  const newMemo = await createMemo(formData)
+  if (newMemo) {
+    console.log('메모 생성 성공:', newMemo)
+  } else {
+    console.error('메모 생성 실패')
+  }
+}
 ```
 
-### LocalStorage 직접 조작
+### Supabase 클라이언트 직접 사용
 
 ```typescript
-import { localStorageUtils } from '@/utils/localStorage'
+import { typedSupabase } from '@/lib/supabase'
 
 // 모든 메모 가져오기
-const memos = localStorageUtils.getMemos()
+const { data: memos, error } = await typedSupabase
+  .from('memos')
+  .select('*')
+  .order('created_at', { ascending: false })
 
-// 메모 추가
-localStorageUtils.addMemo(newMemo)
+// 특정 카테고리 메모 검색
+const { data: workMemos } = await typedSupabase
+  .from('memos')
+  .select('*')
+  .eq('category', 'work')
 
-// 메모 검색
-const results = localStorageUtils.searchMemos('React')
+// 텍스트 검색 (제목 + 내용)
+const { data: searchResults } = await typedSupabase
+  .from('memos')
+  .select('*')
+  .or(`title.ilike.%${query}%,content.ilike.%${query}%`)
 ```
+
+### 환경변수 설정
+
+```bash
+# .env.local
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+```
+
+## 📦 Supabase 마이그레이션 가이드
+
+이 프로젝트는 LocalStorage에서 Supabase로 성공적으로 마이그레이션되었습니다. 
+
+### 주요 변경사항
+
+1. **새로운 훅**: `useSupabaseMemos.ts` 추가
+2. **데이터베이스 클라이언트**: `src/lib/supabase.ts` 추가
+3. **스키마 파일**: `supabase-schema.sql` 추가
+4. **환경변수**: `.env.local` 파일 필요
+5. **비동기 처리**: 모든 CRUD 작업이 Promise 기반으로 변경
+
+### 마이그레이션 체크리스트
+
+- [x] Supabase 클라이언트 라이브러리 설치
+- [x] 환경변수 설정 파일 생성
+- [x] 데이터베이스 스키마 정의
+- [x] Supabase 클라이언트 설정
+- [x] 새로운 훅 구현 (useSupabaseMemos)
+- [x] 컴포넌트 비동기 처리 업데이트
+- [x] 에러 핸들링 추가
+- [x] 문서 업데이트
+
+### 기존 기능 유지
+
+- 모든 메모 CRUD 기능 정상 동작
+- 카테고리 필터링 및 검색 기능
+- 실시간 UI 업데이트
+- 반응형 디자인
+- 태그 시스템
 
 ## 🚀 배포
 
@@ -180,12 +263,16 @@ npm run build
 npx vercel --prod
 ```
 
+**주의**: Vercel 배포 시 환경변수를 Vercel 대시보드에서 설정해야 합니다.
+
 ### Netlify 배포
 
 ```bash
 npm run build
 # dist 폴더를 Netlify에 드래그 앤 드롭
 ```
+
+**주의**: Netlify 배포 시 환경변수를 Netlify 대시보드에서 설정해야 합니다.
 
 ## 📄 라이선스
 

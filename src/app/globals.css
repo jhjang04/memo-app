@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import '@uiw/react-md-editor/markdown-editor.css';
 
 :root {
   --background: #ffffff;
@@ -38,4 +39,79 @@ body {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* 마크다운 에디터 커스텀 스타일 */
+.w-md-editor {
+  background-color: #ffffff;
+}
+
+.w-md-editor-text-pre,
+.w-md-editor-text-input,
+.w-md-editor-text {
+  font-size: 14px !important;
+  line-height: 1.5 !important;
+}
+
+.w-md-editor-preview {
+  background-color: #ffffff;
+  padding: 16px;
+}
+
+/* 마크다운 뷰어 스타일 */
+.wmde-markdown {
+  background-color: transparent;
+}
+
+.wmde-markdown h1,
+.wmde-markdown h2,
+.wmde-markdown h3,
+.wmde-markdown h4,
+.wmde-markdown h5,
+.wmde-markdown h6 {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+.wmde-markdown h1 { font-size: 1.5rem; }
+.wmde-markdown h2 { font-size: 1.25rem; }
+.wmde-markdown h3 { font-size: 1.125rem; }
+
+.wmde-markdown p {
+  margin-bottom: 0.75rem;
+}
+
+.wmde-markdown ul,
+.wmde-markdown ol {
+  margin-bottom: 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.wmde-markdown blockquote {
+  border-left: 4px solid #e5e7eb;
+  padding-left: 1rem;
+  margin: 0.75rem 0;
+  font-style: italic;
+  color: #6b7280;
+}
+
+.wmde-markdown code {
+  background-color: #f3f4f6;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.wmde-markdown pre {
+  background-color: #f3f4f6;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.wmde-markdown pre code {
+  background-color: transparent;
+  padding: 0;
 }

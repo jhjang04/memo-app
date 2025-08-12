@@ -5,10 +5,10 @@
       "args": [
         "-y",
         "@supabase/mcp-server-supabase@0.4.5",
-        "--project-ref=<project-ref>"
+        "--project-ref=ouhuwjkyplceoxklpjmp"
       ],
       "env": {
-        "SUPABASE_ACCESS_TOKEN": "<personal-access-token>"
+        "SUPABASE_ACCESS_TOKEN": "sbp_5e1f4bdb663ea0a05550fe1b2460c573daff36a0"
       }
     },
     "playwright-mcp": {
