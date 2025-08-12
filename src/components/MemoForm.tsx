@@ -194,7 +194,7 @@ export default function MemoForm({
                   }
                   preview="live"
                   height={300}
-                  visibleDragBar={false}
+                  visibleDragbar={false}
                   data-color-mode="light"
                 />
               </div>

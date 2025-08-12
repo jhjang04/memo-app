@@ -1,5 +1,4 @@
 import { createClient } from '@supabase/supabase-js'
-import { Memo } from '@/types/memo'
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ouhuwjkyplceoxklpjmp.supabase.co'
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91aHV3amt5cGxjZW94a2xwam1wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTQ5NzU3MTksImV4cCI6MjA3MDU1MTcxOX0.RlNCG0JZUBbLa__JIA_934TwbtutgwXsMRsmBrMxMe0'
